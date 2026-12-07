@@ -155,6 +155,8 @@ def main(argv=None):
     pn.add_argument("--tarayici-acma", action="store_true")
     pn.add_argument("--telefon", action="store_true", help="telefon erişimini aç ve QR'ı terminalde göster")
     pn.add_argument("--telefon-port", type=int, default=8766)
+    pn.add_argument("--sadece-ev", action="store_true", help="uzaktan erişimi (tünel) kapat, telefon sadece ev Wi-Fi'ından bağlansın")
+    pn.add_argument("--her-yerden", action="store_true", help="uzaktan erişimi (tünel) yeniden aç")
     alt.add_parser("dugumler")
     c = alt.add_parser("calistir")
     c.add_argument("akis")
@@ -232,8 +234,18 @@ def main(argv=None):
         srv = calistir(uyg, a.port, not a.tarayici_acma)
         if a.telefon:
             from .arayuz.telefon import qr_terminal
+            if a.sadece_ev or a.her_yerden:
+                uyg.telefon.ayar_yaz(uzak=bool(a.her_yerden))
             d = uyg.telefon_ac(a.telefon_port)
-            print("\nTelefonla bu QR kodu okut (aynı Wi-Fi):\n" + qr_terminal(d["eslesme_adresi"]) +
+            if d["uzak"]["istenen"]:
+                print("Uzaktan erişim hazırlanıyor (ilk seferde ~40 MB cloudflared indirilir)…", flush=True)
+                if uyg.uzak.bekle(60):
+                    d = uyg.telefon_durum()
+                    print("✓ Uzaktan erişim açık: telefon her yerden (4G, başka Wi-Fi) bağlanır.", flush=True)
+                else:
+                    print(f"! Uzaktan erişim kurulamadı ({uyg.uzak.hata or 'zaman aşımı'}); şimdilik sadece ev Wi-Fi'ı.", flush=True)
+            yer = "her yerden" if d["uzak"]["adres"] else "aynı Wi-Fi"
+            print(f"\nTelefonla bu QR kodu okut ({yer}):\n" + qr_terminal(d["eslesme_adresi"]) +
                   f"\n{d['eslesme_adresi'].split('#')[0]}\n", flush=True)
         try:
             srv.serve_forever()

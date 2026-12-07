@@ -81,8 +81,18 @@ class Telefon:
                 self._eslesme = (secrets.token_urlsafe(18), time.time())
             return self._eslesme[0]
 
-    def eslesme_adresi(self, ip: str | None = None) -> str:
-        return f"http://{ip or ev_agi_adresleri()[0]}:{self.port}/m/#e={self.eslesme_kodu()}"
+    def eslesme_adresi(self, ip: str | None = None, uzak: str | None = None) -> str:
+        """QR içeriği. Uzak erişim açıksa tünel adresi + telefonun adres değişince kendini bulması için
+        ağ kimliği (n) ve imza sırrı (k); değilse ev ağı adresi."""
+        taban = uzak.rstrip("/") if uzak else f"http://{ip or ev_agi_adresleri()[0]}:{self.port}"
+        adres = f"{taban}/m/#e={self.eslesme_kodu()}"
+        a = self.ayar()
+        if uzak and a.get("ag_kimlik") and a.get("ag_sir"):
+            adres += f"&n={a['ag_kimlik']}&k={a['ag_sir']}"
+            from .uzak import BULUSMA
+            if BULUSMA != "https://ntfy.sh":
+                adres += "&b=" + BULUSMA
+        return adres
 
     def esle(self, kod: str, cihaz_adi: str = "") -> dict:
         """Tek kullanımlık kodu kalıcı cihaz anahtarına çevirir."""

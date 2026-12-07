@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 
-def surum = (System.getenv("NOVA_SURUM") ?: "0.8.1")
-def kod = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+def surum = (System.getenv("NOVA_SURUM") ?: "0.9.0")
+def kod = 1000 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()   // eski sürümlerin üstüne kurulabilsin
 def ksYol = System.getenv("NOVA_KEYSTORE") ?: file("../imza/topluluk.p12").absolutePath
 
 android {

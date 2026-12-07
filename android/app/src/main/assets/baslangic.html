@@ -27,7 +27,8 @@ input{width:100%;max-width:340px;padding:14px 16px;border-radius:16px;border:1px
 </div><script>
 const q=new URLSearchParams(location.search);
 if(q.get("hata")){const h=document.getElementById("hata");h.style.display="block";
- h.textContent=q.get("hata")==="2"?"Adres anlaşılamadı.":"Bilgisayara ulaşılamadı. Açık ve aynı Wi-Fi'da mı?";
+ let uz=false;try{uz=NovaApp.uzakVar()}catch(e){}
+ h.textContent=q.get("hata")==="2"?"Adres anlaşılamadı.":(uz?"Bilgisayara ulaşılamadı. Bilgisayar açık ve Nova Sl çalışıyor mu? İnternet bağlantını da kontrol et.":"Bilgisayara ulaşılamadı. Aynı Wi-Fi'da mısın? Her yerden bağlanmak için bilgisayarda uzaktan erişimi açıp QR'ı yeniden okut.");
  document.getElementById("tekrar").style.display="block";}
 try{document.getElementById("s").textContent="Sürüm "+NovaApp.surum()}catch(e){}
 </script></body></html>

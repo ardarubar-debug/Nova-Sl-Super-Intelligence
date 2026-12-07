@@ -1,29 +1,41 @@
 # Nova Sl telefon uygulaması (Android)
 
-## Bir kez kurulum (2 dakika)
-1. Bilgisayarda Nova Sl'yı çalıştır: `./superzeka/superzeka` → panel açılır.
-2. Sağ üstte **📱 Telefonu bağla** → **Telefon erişimini aç**. Ekranda QR kod çıkar.
-3. Telefon ile bilgisayar **aynı Wi-Fi**'da olsun. Android kamerayla (ya da Google Lens) QR'ı okut, bağlantıyı **Chrome**'da aç.
-4. Uygulama açılır ve bilgisayarla eşleşir. Chrome ⋮ menüsü → **Ana ekrana ekle**. Artık ana ekranda Nova Sl simgesi var.
+Telefon, bilgisayarındaki Nova Sl motoruna **her yerden** bağlanır: evde, işte, 4G'de. Modem ayarı, port açma,
+sabit IP gerekmez. Motor her zaman bilgisayarda çalışır; telefon ona uzaktan talimat verir.
 
-İstersen terminalden de: `./superzeka/superzeka --telefon` (QR terminalde çıkar).
+## Bir kez kurulum (2 dakika)
+1. Telefona APK'yı kur: https://nova-sl.pages.dev/NovaSl.apk (Android "bilinmeyen kaynak" izni sorarsa izin ver).
+2. Bilgisayarda: `superzeka panel --telefon` (ya da panelde **📱 Telefonu bağla** → **Telefon erişimini aç**).
+   İlk seferde uzaktan erişim aracı (cloudflared, ~40 MB) kendiliğinden iner. Ekranda QR çıkar.
+3. Telefonda Nova Sl'yi aç → **QR kodu okut** → bilgisayardaki QR'ı okut. Bitti.
+
+## Uzaktan erişim nasıl çalışır (sana özel ağ)
+- Bilgisayar Cloudflare'e **dışarı doğru şifreli bir tünel** açar (HTTPS). Dışarıdan bilgisayarına kapı açılmaz;
+  tünel sadece telefon kapısına bağlıdır, panelin yerel kapısı dışarı açılmaz.
+- Tünelden gelen her istek **cihaz anahtarı** ister. Sadece QR'ı okutmuş telefonun anahtarı vardır.
+- Tünel adresi motor her yeniden başladığında değişir. Motor yeni adresi **sana özel gizli bir kanala imzalı** bırakır;
+  telefon bağlantı koparsa bu kanala bakar, **imzayı doğrular** ve kendiliğinden yeni adrese geçer. İmzası tutmayan
+  adrese asla gitmez (kimse telefonunu sahte bir adrese yönlendiremez). İmza sırrı yalnız bilgisayarda ve telefonunda durur.
+- Buluşma kanalı varsayılan olarak ntfy.sh'tir; kendi sunucunu kullanmak için `SUPERZEKA_BULUSMA=https://...`.
+- Kendi alan adın varsa sabit adresli tünel de olur: Cloudflare Zero Trust'ta tünel oluştur, `~/.superzeka/cihazlar.json`
+  içindeki `ayar` bölümüne `tunel_token` ve `tunel_adres` yaz.
+- Sadece ev Wi-Fi'ı istiyorsan: `superzeka panel --telefon --sadece-ev` (geri açmak için `--her-yerden`), ya da paneldeki düğme.
 
 ## Kullanım
 - **Kadro**: OpenRouter → **Bağlan** → açılan sayfada giriş yap, **Authorize** → çıkan kodu kopyala, uygulamaya yapıştır, **Bağla**.
   Sonra Şef ve havari kartlarına dokun, modeli ara, seç. **⚡ Hızlı kurulum** hepsine önerilen modelleri atar.
 - **Sohbet**: isteğini yaz, gönder. Şef'in ilerlemesi canlı görünür. İnternete bağlanma, program kurma, silme gibi işlerde
-  **Onay gerekiyor** kartı çıkar: İzin ver / Hepsine izin / Reddet. **Durdur** ile işi kesebilirsin. Biten işin dosyalarına dokunup açabilirsin.
+  **Onay gerekiyor** kartı çıkar: İzin ver / Hepsine izin / Reddet. **Durdur** ile işi kesebilirsin.
 - **Ayarlar**: eşleşmeyi kaldır.
 
 ## Güvenlik
-- Telefon erişimi kapalı başlar; sen açınca ev ağında 8766 numaralı kapı açılır.
-- Sadece QR'ı okutan telefonlar girebilir. QR tek kullanımlık ve 10 dakika geçerli. Her telefon kendi anahtarını alır.
-- Panelde **Bağlı telefonlar** listesinden her telefonu tek tıkla çıkarabilirsin. **Erişimi kapat** kapıyı kapatır.
+- Telefon erişimi kapalı başlar; sen açınca açılır. **Erişimi kapat** tüneli de kapatır.
+- QR tek kullanımlık ve 10 dakika geçerli. Her telefon kendi anahtarını alır; anahtar bilgisayarda sadece özet (sha256) olarak durur.
+- Panelde **Bağlı telefonlar** listesinden her telefonu tek tıkla çıkarabilirsin.
 - OpenRouter anahtarı telefona gitmez, bilgisayarda kalır.
+- Tehlikeli işler (silme, program kurma, internete çıkma) her zaman senin onayını ister.
 
 ## Bağlanamıyorsan
-- Telefon ve bilgisayar aynı Wi-Fi'da mı? Misafir ağı ya da "istemci yalıtımı" açık modem cihazların birbirini görmesini engeller.
-- Bilgisayarda güvenlik duvarı varsa 8766'ya izin ver: Ubuntu `sudo ufw allow 8766/tcp`, Fedora `sudo firewall-cmd --add-port=8766/tcp`.
-
-## Evden dışarıda kullanmak (isteğe bağlı)
-Bilgisayar ve telefona Tailscale kur, aynı hesapla giriş yap; QR yerine Tailscale adresini kullan. Bu adım henüz otomatik değil.
+- Bilgisayar açık ve `superzeka` çalışıyor mu? Bilgisayar uykuya geçerse telefon ulaşamaz.
+- Paneldeki telefon penceresinde "Uzaktan erişim açık" yazıyor mu? Hata yazıyorsa bilgisayarın internetini kontrol et.
+- Eski bir QR ile eşleştiysen (uzaktan erişimden önce), QR'ı bir kez yeniden okut.

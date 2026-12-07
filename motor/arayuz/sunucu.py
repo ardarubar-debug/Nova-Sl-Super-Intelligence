@@ -15,6 +15,10 @@ from urllib.parse import parse_qs, urlparse
 from ..odacik.ayar import SLOTLAR, Kadro
 from ..odacik.router import OpenRouter
 from .telefon import Telefon, ev_agi_adresleri, qr_svg, qr_terminal
+from .uzak import Uzak
+
+# Testlerde ve kapalı ağlarda tüneli kapatmak için: SUPERZEKA_UZAK=0
+UZAK_VARSAYILAN = os.environ.get("SUPERZEKA_UZAK", "1") != "0"
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 PANEL = os.path.join(BURASI, "panel.html")
@@ -26,6 +30,7 @@ class Uygulama:
     def __init__(self, kontrolcu_yap, kadro: Kadro, router: OpenRouter, isler_dizini: str, hafiza=None, cark_sinifi=None,
                  telefon: Telefon | None = None):
         self.telefon = telefon or Telefon()
+        self.uzak = Uzak(self.telefon)
         self.kontrolcu_yap = kontrolcu_yap          # tembel: ilk işte lokal modeli yükler
         self._kontrolcu = None
         self.kadro, self.router, self.hafiza = kadro, router, hafiza
@@ -116,20 +121,34 @@ class Uygulama:
             t.port = t.sunucu.server_port
             threading.Thread(target=t.sunucu.serve_forever, daemon=True).start()
             t.ayar_yaz(acik=True, port=t.port)
+        if t.ayar().get("uzak", UZAK_VARSAYILAN):
+            self.uzak.baslat(t.port)
+        return self.telefon_durum()
+
+    def uzak_ayarla(self, acik: bool) -> dict:
+        self.telefon.ayar_yaz(uzak=acik)
+        if not acik:
+            self.uzak.durdur()
+        elif self.telefon.sunucu is not None:
+            self.uzak.baslat(self.telefon.port)
         return self.telefon_durum()
 
     def telefon_kapat(self) -> dict:
         t = self.telefon
         if t.sunucu is not None:
             t.sunucu.shutdown(); t.sunucu.server_close(); t.sunucu = None
+        self.uzak.durdur()
         t.ayar_yaz(acik=False)
         return self.telefon_durum()
 
     def telefon_durum(self) -> dict:
         t = self.telefon
         acik = t.sunucu is not None
+        uzak = self.uzak.durum()
         return {"acik": acik, "port": t.port, "adresler": ev_agi_adresleri(),
-                "eslesme_adresi": t.eslesme_adresi() if acik else "", "cihazlar": t.cihazlar()}
+                "uzak": {**uzak, "istenen": t.ayar().get("uzak", UZAK_VARSAYILAN)},
+                "eslesme_adresi": t.eslesme_adresi(uzak=uzak["adres"] or None) if acik else "",
+                "cihazlar": t.cihazlar()}
 
     def durdur(self, kimlik: str):
         i = self.isler[kimlik]
@@ -196,7 +215,7 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                     return self._json(401, {"hata": "eşleşme gerekli", "eslesme": True})
                 if not ag and u.path.startswith("/api/telefon"):
                     if u.path == "/api/telefon/qr.svg":
-                        ham = qr_svg(uyg.telefon.eslesme_adresi(q.get("ip"))).encode()
+                        ham = qr_svg(uyg.telefon.eslesme_adresi(q.get("ip"), uyg.uzak.adres)).encode()
                         self.send_response(200); self.send_header("Content-Type", "image/svg+xml")
                         self.send_header("Cache-Control", "no-store")
                         self.send_header("Content-Length", str(len(ham))); self.end_headers(); return self.wfile.write(ham)
@@ -270,6 +289,8 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                     return self._json(200, uyg.telefon_ac())
                 if not ag and u.path == "/api/telefon/kapat":
                     return self._json(200, uyg.telefon_kapat())
+                if not ag and u.path == "/api/telefon/uzak":
+                    return self._json(200, uyg.uzak_ayarla(bool(self._govde().get("acik", True))))
                 if not ag and u.path == "/api/telefon/yenile":
                     uyg.telefon.eslesme_kodu(yenile=True); return self._json(200, uyg.telefon_durum())
                 if u.path == "/api/openrouter/kod":

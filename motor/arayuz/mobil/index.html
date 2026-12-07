@@ -220,7 +220,15 @@ main{flex:1;overflow:auto;padding:0 18px 12px;scroll-behavior:smooth}
 <script>
 const $ = id => document.getElementById(id);
 const kacis = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let ANAHTAR = localStorage.getItem("sz_anahtar") || "";
+const YERLI = window.NovaApp || null;     // Android uygulaması: anahtar telefonda saklanır, adres değişse de kalır
+let ANAHTAR = (YERLI && YERLI.anahtar ? YERLI.anahtar() : "") || localStorage.getItem("sz_anahtar") || "";
+function anahtarYaz(a){ ANAHTAR = a || ""; if(a) localStorage.setItem("sz_anahtar", a); else localStorage.removeItem("sz_anahtar");
+  if(YERLI && YERLI.anahtarKaydet) YERLI.anahtarKaydet(ANAHTAR); }
+if(ANAHTAR) anahtarYaz(ANAHTAR);
+let kesifte = false;
+function baglantiKoptu(){   // tünel adresi değişmiş olabilir: uygulama imzalı yeni adresi bulup kendini yeniler
+  if(YERLI && YERLI.kesfet && !kesifte){ kesifte = true; hata("Bağlantı yenileniyor…"); YERLI.kesfet(); }
+}
 let oturum = JSON.parse(localStorage.getItem("sz_oturum") || "[]");   // bu sohbetteki işler
 let durum = {bagli:false, kadro:[]}, aktifSlot = null, araZ = null, orDurum = null, kurulumOlayi = null, calisanIs = null;
 const izlenen = {};
@@ -229,10 +237,14 @@ const ETIKET = s => s==="sef" ? "ŞEF" : s.toUpperCase();
 let hataZ; function hata(m){ const h=$("hata"); h.textContent=m||""; h.style.display=m?"block":"none"; clearTimeout(hataZ); if(m) hataZ=setTimeout(()=>hata(""),6000); }
 
 async function api(yol, yontem="GET", govde){
-  const r = await fetch(yol, {method:yontem, headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANAHTAR},
-                              body: govde===undefined ? undefined : JSON.stringify(govde)});
+  let r;
+  try{
+    r = await fetch(yol, {method:yontem, headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANAHTAR},
+                          body: govde===undefined ? undefined : JSON.stringify(govde)});
+  }catch(e){ baglantiKoptu(); throw new Error("Bilgisayara ulaşılamadı"); }
+  if([502,503,504,530].includes(r.status)){ baglantiKoptu(); throw new Error("Bilgisayara ulaşılamadı"); }
   let d = {}; try{ d = await r.json(); }catch(_){}
-  if(r.status === 401 && d.eslesme){ ANAHTAR=""; localStorage.removeItem("sz_anahtar"); $("esle").classList.add("acik"); throw new Error("eşleşme gerekli"); }
+  if(r.status === 401 && d.eslesme){ anahtarYaz(""); $("esle").classList.add("acik"); throw new Error("eşleşme gerekli"); }
   if(!r.ok) throw new Error(d.hata || ("HTTP " + r.status));
   return d;
 }
@@ -254,7 +266,7 @@ async function esle(kod){
     body:JSON.stringify({kod, ad: /Android/i.test(navigator.userAgent) ? "Android telefon" : "Telefon"})});
   const d = await r.json().catch(()=>({}));
   if(!r.ok){ $("esledurum").textContent = d.hata || "Bağlanamadı"; return false; }
-  ANAHTAR = d.anahtar; localStorage.setItem("sz_anahtar", ANAHTAR); return true;
+  anahtarYaz(d.anahtar); return true;
 }
 async function basla(){
   const h = new URLSearchParams(location.hash.slice(1));
@@ -266,11 +278,11 @@ async function basla(){
     await yenile();
     $("mesajlar").innerHTML = ""; for(const id of oturum) izle(id);
     karsilama();
-  }catch(e){ if(ANAHTAR) hata("Bilgisayara ulaşılamadı. Açık ve aynı Wi-Fi'da mı?"); }
+  }catch(e){ if(ANAHTAR) hata("Bilgisayara ulaşılamadı. Bilgisayar açık ve Nova Sl çalışıyor mu?"); }
 }
 function eslesmeyiKaldir(){
   if(!confirm("Bu telefonun eşleşmesi kaldırılsın mı?")) return;
-  ANAHTAR=""; localStorage.clear(); sayfaKapat("ayar");
+  anahtarYaz(""); localStorage.clear(); sayfaKapat("ayar");
   if(window.NovaApp){ NovaApp.sifirla(); return; }
   $("esle").classList.add("acik");
 }

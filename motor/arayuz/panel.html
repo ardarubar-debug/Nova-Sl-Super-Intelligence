@@ -94,8 +94,8 @@ label.kutu{display:flex;gap:6px;align-items:center;color:var(--soluk);font-size:
     <div class="satir" style="justify-content:space-between;margin:0 0 8px"><b style="font-size:18px">📱 Telefonu bağla</b>
       <button onclick="telefon.close()">Kapat</button></div>
     <div id="tkapali">
-      <p class="ipucu">Telefon uygulaması bilgisayarına ev Wi-Fi'ın üzerinden bağlanır. Erişimi aç, sonra telefon kamerasıyla QR kodu okut.
-        Sadece QR'ı okutan telefonlar girebilir.</p>
+      <p class="ipucu">Telefon uygulaması bilgisayarındaki motora <b>her yerden</b> (4G, başka Wi-Fi) şifreli, sana özel bir tünelle bağlanır.
+        Modem ayarı gerekmez. Sadece QR'ı okutan telefonlar girebilir.</p>
       <button class="ana" onclick="telefonAcikYap()">Telefon erişimini aç</button>
     </div>
     <div id="tacik" style="display:none">
@@ -103,14 +103,15 @@ label.kutu{display:flex;gap:6px;align-items:center;color:var(--soluk);font-size:
         <img id="tqr" alt="QR" style="width:220px;height:220px;background:#fff;border-radius:10px;padding:6px">
         <div style="flex:1;min-width:220px">
           <ol class="ipucu" style="padding-left:18px;margin-top:0;line-height:1.7">
-            <li>Telefon ile bilgisayar aynı Wi-Fi'da olsun.</li>
-            <li>Android kamerayla ya da Google Lens ile QR'ı okut, bağlantıyı Chrome'da aç.</li>
-            <li>Chrome ⋮ menüsü → <b>Ana ekrana ekle</b>.</li>
+            <li>Telefonda <b>Nova Sl</b> uygulamasını aç, <b>QR kodu okut</b>'a bas.</li>
+            <li>Bu QR'ı okut. Bitti: artık evde de dışarıda da bağlanır.</li>
           </ol>
+          <div class="ipucu" id="tuzak" style="margin-bottom:6px"></div>
           <div class="ipucu" style="word-break:break-all">Adres: <span id="tadres"></span></div>
           <div class="ipucu" style="margin-top:6px">QR 10 dakika geçerli ve tek kullanımlık.</div>
           <div class="satir" style="margin:10px 0 0"><button onclick="telefonYenile()">Yeni QR</button>
-            <button onclick="telefonKapat()">Erişimi kapat</button></div>
+            <button onclick="telefonKapat()">Erişimi kapat</button>
+            <button id="tuzakbtn" onclick="uzakDegistir()"></button></div>
         </div>
       </div>
       <h3 style="margin:18px 0 6px;font-size:15px">Bağlı telefonlar</h3>
@@ -222,11 +223,17 @@ async function izle(){
 }
 async function onay(karar){ $("onaykutu").style.display="none"; await api(`/api/is/${isId}/onay`,"POST",{karar}); }
 async function durdur(){ if(isId && confirm("İş durdurulsun mu?")) await api(`/api/is/${isId}/durdur`,"POST",{}); }
-let tZaman = null;
+let tZaman = null, tSonAdres = "", tUzakIstenen = true;
 async function telefonGoster(d){
   $("tkapali").style.display = d.acik ? "none" : "block"; $("tacik").style.display = d.acik ? "block" : "none";
   if(d.acik){
-    $("tqr").src = "/api/telefon/qr.svg?r=" + Date.now(); $("tadres").textContent = d.eslesme_adresi.split("#")[0];
+    if(d.eslesme_adresi !== tSonAdres){ tSonAdres = d.eslesme_adresi; $("tqr").src = "/api/telefon/qr.svg?r=" + Date.now(); }
+    $("tadres").textContent = d.eslesme_adresi.split("#")[0];
+    const u = d.uzak || {}; tUzakIstenen = !!u.istenen;
+    $("tuzak").innerHTML = !u.istenen ? "🏠 Sadece ev Wi-Fi'ı (uzaktan erişim kapalı)"
+      : u.adres ? "🌍 <b>Uzaktan erişim açık</b>: telefon her yerden bağlanır."
+      : u.hata ? "⚠️ " + kacis(u.hata) : "⏳ Uzaktan erişim hazırlanıyor… (ilk seferde biraz sürer)";
+    $("tuzakbtn").textContent = u.istenen ? "Sadece ev Wi-Fi'ı" : "Uzaktan erişimi aç";
     $("tcihazlar").innerHTML = d.cihazlar.length ? d.cihazlar.map(c => `<div class="satir" style="margin:4px 0">📱 ${kacis(c.ad)} · eklendi ${kacis(c.eklendi)} · son ${kacis(c.son||"—")}
       <button onclick="cihazSil('${kacis(c.id)}')">Çıkar</button></div>`).join("") : "henüz yok";
   }
@@ -235,6 +242,7 @@ async function telefonAc(){ telefon.showModal(); telefonGoster(await api("/api/t
   tZaman = setInterval(async()=>{ if(!telefon.open){ clearInterval(tZaman); return; } const d = await api("/api/telefon"); $("tcihazlar") && d.acik && telefonGoster(d); }, 5000); }
 async function telefonAcikYap(){ try{ telefonGoster(await api("/api/telefon/ac","POST",{})); }catch(e){ alert(e.message); } }
 async function telefonKapat(){ telefonGoster(await api("/api/telefon/kapat","POST",{})); }
+async function uzakDegistir(){ telefonGoster(await api("/api/telefon/uzak","POST",{acik: !tUzakIstenen})); }
 async function telefonYenile(){ telefonGoster(await api("/api/telefon/yenile","POST",{})); }
 async function cihazSil(id){ if(confirm("Bu telefon çıkarılsın mı?")) telefonGoster(await api("/api/cihaz/"+id,"DELETE")); }
 const q = new URLSearchParams(location.search);

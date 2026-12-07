@@ -22,7 +22,7 @@ istek → ŞEF (araştırır, ≤12 göreve böler, sıralar)
 - **Motor**: 33 düğüm (dosya, sistem, web, veri, geliştirme), n8n tarzı akışlar, eklenti desteği.
 - **Makine koruması**: tehlikeli komutlar (ör. `rm -rf /`) engellenir; internete çıkmak, program kurmak, dosya silmek senin iznini ister.
 - **İzole havariler**: modeller ayrı süreçte çalışır, motora dokunamaz; motoru yalnızca çark sürer.
-- **Telefon uygulaması (PWA)**: QR ile eşleş, sohbet et, kadroyu yönet, izin ver, dosyaları aç.
+- **Telefon uygulaması (Android)**: QR ile eşleş, **her yerden** motora talimat ver, kadroyu yönet, izin ver, dosyaları aç.
 - **Panel**: tarayıcıda sade, Türkçe arayüz.
 
 ## Kurulum (Linux)
@@ -65,7 +65,7 @@ superzeka dugumler
 3. Bilgisayarda: `superzeka panel --telefon`, panelde **📱 Telefonu bağla**.
 4. Telefonda Nova Sl'yi aç, **QR kodu okut**'a bas, ekrandaki QR'ı okut.
 
-Telefon ve bilgisayar aynı Wi-Fi'da olmalı. Ayrıntılar: [TELEFON.md](TELEFON.md)
+**Her yerden çalışır** (evde, 4G'de): bilgisayar sana özel, şifreli bir tünel açar; sadece eşleşmiş telefonun girebilir, tünel adresi değişse de uygulama imzalı yeni adresi kendisi bulur. Modem ayarı gerekmez. Ayrıntılar: [TELEFON.md](TELEFON.md)
 
 APK kaynağı `android/` klasöründe; her sürümde GitHub Actions tarafından derlenir. Not: varsayılan imza anahtarı (`android/imza/topluluk.p12`) herkese açıktır; yalnız nova-sl.pages.dev ya da bu deponun Sürümler sayfasından indir. Kendi çatalında `NOVA_KEYSTORE` ile kendi anahtarını kullanabilirsin.
 
