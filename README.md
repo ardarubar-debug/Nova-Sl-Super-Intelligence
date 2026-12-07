@@ -26,7 +26,7 @@ istek → ŞEF (araştırır, ≤12 göreve böler, sıralar)
 Gerekenler: Python 3.10+, `python3-venv`, git.
 
 ```bash
-git clone https://github.com/rubararda/Nova-Sl-Super-Intelligence.git
+git clone https://github.com/harktesthesap-design/Nova-Sl-Super-Intelligence.git
 cd Nova-Sl-Super-Intelligence
 ./kur.sh            # çekirdek
 # ./kur.sh yerel    # + gömülü lokal model desteği (llama.cpp)
