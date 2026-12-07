@@ -31,19 +31,27 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Sürüm
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" = "release" ]; then echo "NOVA_SURUM=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV; else echo "NOVA_SURUM=0.8.1-dev.${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV; fi
+          if [ "${{ github.event_name }}" = "release" ]; then echo "NOVA_SURUM=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV;
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then T=$(gh release view --json tagName -q .tagName); echo "NOVA_SURUM=${T#v}" >> $GITHUB_ENV; else echo "NOVA_SURUM=0.8.1-dev.${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV; fi
       - name: APK derle
         working-directory: android
         run: gradle assembleRelease --no-daemon --stacktrace
       - name: Adlandır
-        run: cp android/app/build/outputs/apk/release/app-release.apk NovaSl-${NOVA_SURUM}.apk
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk NovaSl-${NOVA_SURUM}.apk
+          cp android/app/build/outputs/apk/release/app-release.apk NovaSl.apk
       - uses: actions/upload-artifact@v4
         with:
           name: NovaSl-apk
-          path: NovaSl-*.apk
+          path: NovaSl*.apk
       - name: Sürüme ekle
-        if: github.event_name == 'release'
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" NovaSl-*.apk --clobber
+        run: |
+          ETIKET="$GITHUB_REF_NAME"
+          if [ "${{ github.event_name }}" != "release" ]; then ETIKET=$(gh release view --json tagName -q .tagName); fi
+          gh release upload "$ETIKET" NovaSl*.apk --clobber
