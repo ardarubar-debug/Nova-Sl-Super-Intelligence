@@ -26,7 +26,13 @@ istek → ŞEF (araştırır, ≤12 göreve böler, sıralar)
 - **Panel**: tarayıcıda sade, Türkçe arayüz.
 
 ## Kurulum (Linux)
-Gerekenler: Python 3.10+, `python3-venv`, git.
+Tek satır (git gerekmez):
+
+```bash
+curl -fsSL https://nova-sl.pages.dev/kur.sh | bash
+```
+
+Ya da elle (gerekenler: Python 3.10+, `python3-venv`, git):
 
 ```bash
 git clone https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence.git
@@ -54,14 +60,14 @@ superzeka dugumler
 ```
 
 ## Telefon uygulaması (Android APK)
-1. Telefondan [Sürümler](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest) sayfasını aç, **NovaSl-….apk** dosyasını indir.
+1. Telefondan **https://nova-sl.pages.dev/NovaSl.apk** adresini aç, APK iner. (Aynı dosya [Sürümler](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases) sayfasında da bulunur.)
 2. Dosyaya dokun. Android “bilinmeyen kaynak” izni sorarsa Chrome'a (ya da Dosyalar'a) izin ver, **Yükle**'ye bas.
 3. Bilgisayarda: `superzeka panel --telefon`, panelde **📱 Telefonu bağla**.
 4. Telefonda Nova Sl'yi aç, **QR kodu okut**'a bas, ekrandaki QR'ı okut.
 
 Telefon ve bilgisayar aynı Wi-Fi'da olmalı. Ayrıntılar: [TELEFON.md](TELEFON.md)
 
-APK kaynağı `android/` klasöründe; her sürümde GitHub Actions tarafından derlenir. Not: varsayılan imza anahtarı (`android/imza/topluluk.p12`) herkese açıktır; yalnız bu depodaki Sürümler sayfasından indir. Kendi çatalında `NOVA_KEYSTORE` ile kendi anahtarını kullanabilirsin.
+APK kaynağı `android/` klasöründe; her sürümde GitHub Actions tarafından derlenir. Not: varsayılan imza anahtarı (`android/imza/topluluk.p12`) herkese açıktır; yalnız nova-sl.pages.dev ya da bu deponun Sürümler sayfasından indir. Kendi çatalında `NOVA_KEYSTORE` ile kendi anahtarını kullanabilirsin.
 
 ## Güvenlik
 - OpenRouter anahtarı `~/.superzeka/anahtarlar.json` içinde (izin 0600), hiçbir yere gönderilmez.
