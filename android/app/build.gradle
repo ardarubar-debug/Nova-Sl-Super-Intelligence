@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+def surum = (System.getenv("NOVA_SURUM") ?: "0.8.1")
+def kod = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+def ksYol = System.getenv("NOVA_KEYSTORE") ?: file("../imza/topluluk.p12").absolutePath
+
+android {
+    namespace 'com.novasl.app'
+    compileSdk 34
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'com.novasl.app'
+        minSdk 24
+        targetSdk 34
+        versionCode kod
+        versionName surum
+    }
+    signingConfigs {
+        nova {
+            storeFile file(ksYol)
+            storeType 'pkcs12'
+            storePassword System.getenv("NOVA_KS_SIFRE") ?: 'novasl-topluluk'
+            keyAlias System.getenv("NOVA_KS_ALIAS") ?: 'nova'
+            keyPassword System.getenv("NOVA_KS_SIFRE") ?: 'novasl-topluluk'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.nova }
+        debug { signingConfig signingConfigs.nova }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+}

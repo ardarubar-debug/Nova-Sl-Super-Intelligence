@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#f5f5f5;font:16px/1.55 system-ui,Roboto,sans-serif}
+.k{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:12px}
+img{width:88px;height:88px;border-radius:24px}h1{margin:8px 0 0;font-size:30px}
+p{color:#8e8e8e;max-width:320px;margin:0}
+ol{text-align:left;color:#cfcfcf;line-height:1.9;padding-left:22px;margin:8px 0}
+button{width:100%;max-width:340px;padding:15px;border-radius:18px;border:0;font:inherit;font-weight:700;background:#fff;color:#000;margin-top:6px}
+.i{background:#111;color:#f5f5f5;border:1px solid #2a2a2a;font-weight:600}
+input{width:100%;max-width:340px;padding:14px 16px;border-radius:16px;border:1px solid #2a2a2a;background:#111;color:#f5f5f5;font:inherit;outline:0}
+.h{color:#f87171;display:none}
+</style></head><body><div class="k">
+<img src="ikon.png" alt="">
+<h1>Nova Sl</h1>
+<p class="h" id="hata"></p>
+<p id="ac">Telefonunu bilgisayarındaki Nova Sl'ye bağla.</p>
+<ol id="adim"><li>Bilgisayarda <b>superzeka panel --telefon</b> çalıştır.</li><li>Panelde <b>Telefonu bağla</b>'ya bas.</li><li>Aşağıdaki düğmeyle QR'ı okut.</li></ol>
+<button onclick="NovaApp.qrOku()">QR kodu okut</button>
+<button class="i" id="tekrar" style="display:none" onclick="NovaApp.tekrarDene()">Tekrar dene</button>
+<button class="i" onclick="document.getElementById('elle').style.display='block';this.style.display='none'">Adresi elle gir</button>
+<div id="elle" style="display:none;width:100%;max-width:340px">
+<input id="adres" placeholder="192.168.1.20:8766" inputmode="url" autocapitalize="off">
+<button class="i" onclick="NovaApp.adresGir(document.getElementById('adres').value)">Bağlan</button></div>
+<p style="font-size:12px;margin-top:14px" id="s"></p>
+</div><script>
+const q=new URLSearchParams(location.search);
+if(q.get("hata")){const h=document.getElementById("hata");h.style.display="block";
+ h.textContent=q.get("hata")==="2"?"Adres anlaşılamadı.":"Bilgisayara ulaşılamadı. Açık ve aynı Wi-Fi'da mı?";
+ document.getElementById("tekrar").style.display="block";}
+try{document.getElementById("s").textContent="Sürüm "+NovaApp.surum()}catch(e){}
+</script></body></html>

@@ -196,7 +196,7 @@ main{flex:1;overflow:auto;padding:0 18px 12px;scroll-behavior:smooth}
   <div class="ic">
     <div class="kart"><div class="oge"><div class="avatar">💻</div><div class="orta"><div>Bilgisayar</div><div class="k" id="pcbilgi">—</div></div></div></div>
     <button class="buyukbtn" id="yuklebuton" style="display:none" onclick="yukle()">Uygulamayı yükle</button>
-    <p class="aciklama">Ana ekrana eklemek için: Chrome ⋮ menüsü → Ana ekrana ekle.</p>
+    <p class="aciklama" id="anaekran">Ana ekrana eklemek için: Chrome ⋮ menüsü → Ana ekrana ekle.</p>
     <button class="ikincil" style="color:var(--kirmizi)" onclick="eslesmeyiKaldir()">Bu telefonun eşleşmesini kaldır</button>
   </div>
 </section>
@@ -212,6 +212,7 @@ main{flex:1;overflow:auto;padding:0 18px 12px;scroll-behavior:smooth}
     <li>Çıkan QR kodu kamerayla okut.</li>
   </ol>
   <p id="esledurum" style="color:var(--sari)"></p>
+  <button class="buyukbtn" id="qrbtn" style="display:none;max-width:320px" onclick="NovaApp.qrOku()">QR kodu okut</button>
 </div>
 
 <div class="hata" id="hata" onclick="hata('')"></div>
@@ -269,7 +270,9 @@ async function basla(){
 }
 function eslesmeyiKaldir(){
   if(!confirm("Bu telefonun eşleşmesi kaldırılsın mı?")) return;
-  ANAHTAR=""; localStorage.clear(); sayfaKapat("ayar"); $("esle").classList.add("acik");
+  ANAHTAR=""; localStorage.clear(); sayfaKapat("ayar");
+  if(window.NovaApp){ NovaApp.sifirla(); return; }
+  $("esle").classList.add("acik");
 }
 
 // ------------------------------------------------ durum + kadro
@@ -422,6 +425,7 @@ async function yukle(){ if(kurulumOlayi){ kurulumOlayi.prompt(); kurulumOlayi=nu
 if("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(()=>{});
 document.addEventListener("visibilitychange", () => { if(!document.hidden && ANAHTAR) yenile().catch(()=>{}); });
 window.addEventListener("hashchange", () => { if(location.hash.includes("e=")) basla(); });
+if(window.NovaApp){ $("qrbtn").style.display="block"; $("yuklebuton").remove(); $("anaekran").remove(); }
 basla();
 </script>
 </body>
