@@ -50,11 +50,15 @@ superzeka odacik liste
 superzeka dugumler
 ```
 
-## Telefon (Android)
-```bash
-superzeka panel --telefon
-```
-Paneldeki **📱 Telefonu bağla**'ya bas, QR'ı telefonla okut. Telefon ve bilgisayar aynı Wi-Fi'da olmalı. Ayrıntılar: [TELEFON.md](TELEFON.md)
+## Telefon uygulaması (Android APK)
+1. Telefondan [Sürümler](https://github.com/harktesthesap-design/Nova-Sl-Super-Intelligence/releases/latest) sayfasını aç, **NovaSl-….apk** dosyasını indir.
+2. Dosyaya dokun. Android “bilinmeyen kaynak” izni sorarsa Chrome'a (ya da Dosyalar'a) izin ver, **Yükle**'ye bas.
+3. Bilgisayarda: `superzeka panel --telefon`, panelde **📱 Telefonu bağla**.
+4. Telefonda Nova Sl'yi aç, **QR kodu okut**'a bas, ekrandaki QR'ı okut.
+
+Telefon ve bilgisayar aynı Wi-Fi'da olmalı. Ayrıntılar: [TELEFON.md](TELEFON.md)
+
+APK kaynağı `android/` klasöründe; her sürümde GitHub Actions tarafından derlenir. Not: varsayılan imza anahtarı (`android/imza/topluluk.p12`) herkese açıktır; yalnız bu depodaki Sürümler sayfasından indir. Kendi çatalında `NOVA_KEYSTORE` ile kendi anahtarını kullanabilirsin.
 
 ## Güvenlik
 - OpenRouter anahtarı `~/.superzeka/anahtarlar.json` içinde (izin 0600), hiçbir yere gönderilmez.
