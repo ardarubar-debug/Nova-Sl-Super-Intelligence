@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "superzeka"
+version = "0.8.1"
+description = "SÜPERZEKA: Şef + 12 Havari odacığı, çark (lokal AI) ve motor tek pakette"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+yerel = ["llama-cpp-python>=0.2.80"]      # gömülü GGUF modeli paket içinde çalıştırmak için
+tarayici = ["playwright>=1.40"]
+gelistirme = ["pytest"]
+
+[project.scripts]
+superzeka = "motor.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["motor*"]
+
+[tool.setuptools.package-data]
+"motor" = ["examples/*.json", "*.md", "*.sh", "arayuz/*.html", "arayuz/mobil/*", "_ucuncu/qrcode/LICENSE"]

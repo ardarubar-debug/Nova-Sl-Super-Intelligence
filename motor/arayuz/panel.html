@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Sl</title>
+<style>
+:root{--zemin:#0f1420;--kart:#171e2e;--kart2:#1e2740;--cizgi:#2b3654;--yazi:#e8ecf5;--soluk:#9aa6c2;--sef:#d9771b;--hav:#2f5bdc;--ok:#2fb36b;--hata:#e0525a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--zemin);color:var(--yazi)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--cizgi);flex-wrap:wrap}
+h1{margin:0;font-size:22px;letter-spacing:.5px}h1 small{color:var(--soluk);font-weight:400;font-size:13px;margin-left:8px}
+main{max-width:1180px;margin:0 auto;padding:20px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--kart2);color:var(--yazi)}
+button.ana{background:var(--sef);color:#fff;font-weight:600}button.yesil{background:var(--ok);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.rozet{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--kart);border:1px solid var(--cizgi);font-size:14px}
+.nokta{width:9px;height:9px;border-radius:50%;background:var(--hata)}.nokta.ok{background:var(--ok)}
+section{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:18px;margin-bottom:18px}
+section h2{margin:0 0 12px;font-size:16px}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.slot{background:var(--kart2);border:1px solid var(--cizgi);border-radius:14px;padding:12px;cursor:pointer;transition:.15s;min-height:104px}
+.slot:hover{border-color:#5b74c9}.slot.sef{grid-column:1/-1;border-color:var(--sef);background:linear-gradient(135deg,#2a1d10,#1e2740)}
+.slot .ust{display:flex;justify-content:space-between;align-items:center}
+.etiket{font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--hav)}.sef .etiket{background:var(--sef)}
+.rol{color:var(--soluk);font-size:12.5px;margin:8px 0 6px}.mdl{font-size:14px;word-break:break-all}.bos{color:#6c7896;font-style:italic}
+.x{background:none;padding:2px 6px;color:var(--soluk)}
+textarea{width:100%;min-height:96px;resize:vertical;background:var(--kart2);color:var(--yazi);border:1px solid var(--cizgi);border-radius:12px;padding:12px;font:inherit}
+.satir{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.olaylar{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#0b0f19;border-radius:10px;padding:10px;max-height:260px;overflow:auto;margin-top:12px;white-space:pre-wrap}
+.olaylar div{padding:2px 0;color:#c8d1e6}.olaylar span{color:#6c7896;margin-right:8px}
+.sef-cevap{background:#24190d;border-left:4px solid var(--sef);padding:12px 14px;border-radius:8px;margin-top:12px;white-space:pre-wrap}
+.dosyalar a{display:inline-block;margin:6px 8px 0 0;padding:6px 10px;background:var(--kart2);border-radius:8px;color:var(--yazi);text-decoration:none;font-size:13px}
+.ipucu{color:var(--soluk);font-size:13px}
+dialog{background:var(--kart);color:var(--yazi);border:1px solid var(--cizgi);border-radius:16px;width:min(720px,94vw);padding:0}
+dialog::backdrop{background:#000a}
+.dbas{padding:16px;border-bottom:1px solid var(--cizgi)}.dbas h3{margin:0 0 10px}
+input[type=search],input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart2);color:var(--yazi);font:inherit}
+.liste{max-height:55vh;overflow:auto;padding:8px}
+.m{display:flex;justify-content:space-between;gap:10px;padding:10px;border-radius:10px;cursor:pointer}.m:hover{background:var(--kart2)}
+.m b{font-size:14px}.m small{display:block;color:var(--soluk);font-size:12px;margin-top:2px}
+.fiyat{text-align:right;font-size:12px;color:var(--soluk);white-space:nowrap}.bedava{color:var(--ok);font-weight:700}
+.dalt{display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--cizgi);gap:10px;flex-wrap:wrap}
+label.kutu{display:flex;gap:6px;align-items:center;color:var(--soluk);font-size:13px;margin-top:8px}
+.onay{background:#2a2410;border:1px solid #6b5a1e;padding:12px 14px;border-radius:12px;margin-top:12px}
+.uyari{background:#2a1416;border:1px solid #5b2a2f;padding:10px 12px;border-radius:10px;margin-bottom:14px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nova Sl <small>Şef · 12 Havari · Çark · Motor</small></h1>
+  <div class="satir" style="margin:0">
+    <span class="rozet"><span id="bnokta" class="nokta"></span><span id="byazi">OpenRouter bağlı değil</span></span>
+    <button onclick="telefonAc()">📱 Telefonu bağla</button>
+    <button id="bbuton" class="ana" onclick="baglan()">OpenRouter'a bağlan</button>
+  </div>
+</header>
+<main>
+  <div id="uyari" class="uyari"></div>
+
+  <section>
+    <h2>1 · Odacık kadrosu</h2>
+    <p class="ipucu">Bir karta dokun, modeli ara ve seç. İstediğin zaman değiştirebilirsin. Şef zorunlu, havariler isteğe bağlı.</p>
+    <div class="satir" style="margin-bottom:12px">
+      <button onclick="hizliKur()">Hızlı kurulum: tüm slotlara önerilen modeller</button>
+    </div>
+    <div id="kadro" class="izgara"></div>
+  </section>
+
+  <section>
+    <h2>2 · İsteğin</h2>
+    <textarea id="istek" placeholder="Örn: Hasta ilaç takip uygulaması yap, README ve testleriyle birlikte zip'le"></textarea>
+    <div class="satir">
+      <button id="basla" class="yesil" onclick="basla()">Şefe gönder</button>
+      <button id="durdur" onclick="durdur()" style="display:none">Durdur</button>
+      <span id="isdurum" class="ipucu"></span>
+    </div>
+    <div id="onaykutu" class="onay" style="display:none">
+      <b>Onay gerekiyor</b>
+      <div id="onaybilgi" class="ipucu" style="margin:6px 0 10px;word-break:break-all"></div>
+      <div class="satir" style="margin:0">
+        <button class="yesil" onclick="onay('evet')">İzin ver</button>
+        <button onclick="onay('hepsi')">Bu iş için hepsine izin ver</button>
+        <button onclick="onay('hayir')">Reddet</button>
+      </div>
+    </div>
+    <div id="olaylar" class="olaylar" style="display:none"></div>
+    <div id="sefcevap" class="sef-cevap" style="display:none"></div>
+    <div id="dosyalar" class="dosyalar"></div>
+  </section>
+</main>
+
+<dialog id="telefon">
+  <div style="padding:18px 20px">
+    <div class="satir" style="justify-content:space-between;margin:0 0 8px"><b style="font-size:18px">📱 Telefonu bağla</b>
+      <button onclick="telefon.close()">Kapat</button></div>
+    <div id="tkapali">
+      <p class="ipucu">Telefon uygulaması bilgisayarına ev Wi-Fi'ın üzerinden bağlanır. Erişimi aç, sonra telefon kamerasıyla QR kodu okut.
+        Sadece QR'ı okutan telefonlar girebilir.</p>
+      <button class="ana" onclick="telefonAcikYap()">Telefon erişimini aç</button>
+    </div>
+    <div id="tacik" style="display:none">
+      <div class="satir" style="align-items:flex-start;gap:18px;margin:0">
+        <img id="tqr" alt="QR" style="width:220px;height:220px;background:#fff;border-radius:10px;padding:6px">
+        <div style="flex:1;min-width:220px">
+          <ol class="ipucu" style="padding-left:18px;margin-top:0;line-height:1.7">
+            <li>Telefon ile bilgisayar aynı Wi-Fi'da olsun.</li>
+            <li>Android kamerayla ya da Google Lens ile QR'ı okut, bağlantıyı Chrome'da aç.</li>
+            <li>Chrome ⋮ menüsü → <b>Ana ekrana ekle</b>.</li>
+          </ol>
+          <div class="ipucu" style="word-break:break-all">Adres: <span id="tadres"></span></div>
+          <div class="ipucu" style="margin-top:6px">QR 10 dakika geçerli ve tek kullanımlık.</div>
+          <div class="satir" style="margin:10px 0 0"><button onclick="telefonYenile()">Yeni QR</button>
+            <button onclick="telefonKapat()">Erişimi kapat</button></div>
+        </div>
+      </div>
+      <h3 style="margin:18px 0 6px;font-size:15px">Bağlı telefonlar</h3>
+      <div id="tcihazlar" class="ipucu"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="secici">
+  <div class="dbas">
+    <h3 id="dbaslik">Model seç</h3>
+    <input id="ara" type="search" placeholder="Ara: claude, gpt, gemini, deepseek, qwen, llama…" oninput="araGecikmeli()">
+    <label class="kutu"><input type="checkbox" id="ucretsiz" onchange="modelAra()"> Sadece ücretsiz modeller</label>
+    <label class="kutu" style="display:block">Rol: <input id="rolkutu" type="text" style="margin-top:6px"></label>
+  </div>
+  <div id="mliste" class="liste"></div>
+  <div class="dalt">
+    <button onclick="bosalt()">Slotu boşalt</button>
+    <span><button onclick="rolKaydet()">Rolü kaydet</button> <button onclick="secici.close()">Kapat</button></span>
+  </div>
+</dialog>
+
+<script>
+let durum = {bagli:false, kadro:[]}, aktifSlot = null, isId = null, zamanlayici = null, araZ = null;
+const $ = id => document.getElementById(id);
+const kacis = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(yol, yontem="GET", govde){
+  const r = await fetch(yol, {method:yontem, headers:{"Content-Type":"application/json"}, body: govde ? JSON.stringify(govde) : undefined});
+  const d = await r.json(); if(!r.ok) throw new Error(d.hata || r.status); return d;
+}
+function uyar(m){ const u=$("uyari"); u.textContent=m; u.style.display=m?"block":"none"; }
+
+async function yenile(){
+  durum = await api("/api/durum");
+  $("bnokta").className = "nokta" + (durum.bagli ? " ok" : "");
+  $("byazi").textContent = durum.bagli ? "OpenRouter bağlı" : "OpenRouter bağlı değil";
+  $("bbuton").textContent = durum.bagli ? "Bağlantıyı kes" : "OpenRouter'a bağlan";
+  $("bbuton").className = durum.bagli ? "" : "ana";
+  $("kadro").innerHTML = durum.kadro.map(s => `
+    <div class="slot ${s.slot==='sef'?'sef':''}" onclick="ac('${s.slot}')">
+      <div class="ust"><span class="etiket">${s.slot==='sef'?'ŞEF':s.slot.toUpperCase()}</span></div>
+      <div class="rol">${kacis(s.rol)}</div>
+      <div class="mdl">${s.model ? kacis(s.model) : '<span class="bos">model seçilmedi</span>'}</div>
+    </div>`).join("");
+}
+function baglan(){
+  if(durum.bagli){ if(confirm("OpenRouter bağlantısı kesilsin mi?")) api("/api/baglanti/kes","POST",{}).then(yenile); return; }
+  location.href = "/baglan";
+}
+function ac(slot){
+  if(!durum.bagli){ uyar("Önce sağ üstten OpenRouter'a bağlan."); return; }
+  aktifSlot = slot; const s = durum.kadro.find(x=>x.slot===slot);
+  $("dbaslik").textContent = (slot==='sef'?'Şef':slot.toUpperCase()) + " için model seç";
+  $("rolkutu").value = s.rol || ""; $("ara").value = ""; secici.showModal(); modelAra();
+}
+function araGecikmeli(){ clearTimeout(araZ); araZ = setTimeout(modelAra, 250); }
+const para = x => x===null ? "?" : (x===0 ? "0" : "$"+x);
+async function modelAra(){
+  $("mliste").innerHTML = '<div class="ipucu" style="padding:10px">yükleniyor…</div>';
+  try{
+    const d = await api(`/api/modeller?ara=${encodeURIComponent($("ara").value)}&ucretsiz=${$("ucretsiz").checked?1:0}`);
+    $("mliste").innerHTML = d.modeller.map(m => `
+      <div class="m" onclick="sec('${kacis(m.id)}')">
+        <div><b>${kacis(m.ad)}</b><small>${kacis(m.id)} · ${m.baglam ? Math.round(m.baglam/1000)+"K bağlam" : ""}</small></div>
+        <div class="fiyat">${m.giris_1m===0&&m.cikis_1m===0 ? '<span class="bedava">ÜCRETSİZ</span>' : `giriş ${para(m.giris_1m)}<br>çıkış ${para(m.cikis_1m)}<br>/1M token`}</div>
+      </div>`).join("") || '<div class="ipucu" style="padding:10px">sonuç yok</div>';
+  }catch(e){ $("mliste").innerHTML = `<div class="ipucu" style="padding:10px">${kacis(e.message)}</div>`; }
+}
+async function sec(id){ try{ await api(`/api/slot/${aktifSlot}`,"PUT",{model_id:id}); secici.close(); yenile(); }catch(e){ alert(e.message); } }
+async function bosalt(){ await api(`/api/slot/${aktifSlot}`,"DELETE"); secici.close(); yenile(); }
+async function rolKaydet(){ await api(`/api/slot/${aktifSlot}/rol`,"PUT",{rol:$("rolkutu").value}); yenile(); }
+
+async function hizliKur(){
+  if(!durum.bagli){ uyar("Önce OpenRouter'a bağlan."); return; }
+  if(!confirm("Tüm slotlara önerilen modeller atanacak (sonra tek tek değiştirebilirsin). Devam?")) return;
+  const tercih = {sef:["anthropic/claude","openai/gpt","google/gemini"], h2:["anthropic/claude","deepseek","qwen/qwen3-coder"],
+                  h4:["google/gemini","perplexity","openai/gpt"], h9:["anthropic/claude","openai/gpt"]};
+  const hepsi = (await api("/api/modeller?hepsi=1")).modeller;
+  const bul = onekler => { for(const o of onekler){ const m = hepsi.find(x=>x.id.startsWith(o) && x.json); if(m) return m.id; } return (hepsi.find(x=>x.json)||hepsi[0]).id; };
+  for(const s of durum.kadro){ await api(`/api/slot/${s.slot}`,"PUT",{model_id: bul(tercih[s.slot] || ["deepseek","google/gemini","qwen","openai/gpt"])}); }
+  yenile();
+}
+
+async function basla(){
+  uyar("");
+  if(!durum.kadro.find(s=>s.slot==='sef').model && !confirm("Şef seçilmedi. Lokal AI tek başına çalışsın mı?")) return;
+  const istek = $("istek").value.trim(); if(!istek){ uyar("Bir istek yaz."); return; }
+  $("basla").disabled = true; $("olaylar").style.display = "block"; $("olaylar").innerHTML = "";
+  $("sefcevap").style.display = "none"; $("dosyalar").innerHTML = "";
+  try{ isId = (await api("/api/is","POST",{istek})).id; izle(); }catch(e){ uyar(e.message); $("basla").disabled=false; }
+}
+async function izle(){
+  clearTimeout(zamanlayici);
+  const d = await api(`/api/is/${isId}`);
+  $("olaylar").innerHTML = d.olaylar.map(o=>`<div><span>${o.t}s</span>${kacis(o.m)}</div>`).join("");
+  $("olaylar").scrollTop = 1e9;
+  const yazi = {sirada:"sırada…", calisiyor:"çalışıyor…", basarili:"tamamlandı ✓", kismi:"kısmen tamamlandı", hata:"hata", iptal:"durduruldu"};
+  $("isdurum").textContent = yazi[d.durum] || d.durum;
+  const RISK = {AG:"internete bağlanacak", SISTEM:"sisteme program kuracak / ayar değiştirecek", YIKICI:"dosya silecek ya da çalışma alanı dışına yazacak"};
+  if(d.onay){ $("onaykutu").style.display="block"; $("onaybilgi").textContent = `${d.onay.dugum}: ${RISK[d.onay.risk]||d.onay.risk}. ${d.onay.ayrinti}`; }
+  else $("onaykutu").style.display="none";
+  if(["sirada","calisiyor"].includes(d.durum)){ $("durdur").style.display="inline-block"; zamanlayici = setTimeout(izle, 1500); return; }
+  $("durdur").style.display="none"; $("onaykutu").style.display="none";
+  $("basla").disabled = false;
+  const s = d.sonuc || {};
+  const mesaj = s.kullaniciya || s.uyari || (d.durum==="hata" ? "İş tamamlanamadı, yukarıdaki kayda bak." : "");
+  if(mesaj){ $("sefcevap").style.display="block"; $("sefcevap").textContent = "ŞEF: " + mesaj; }
+  $("dosyalar").innerHTML = (s.dosyalar||[]).map(y=>`<a target="_blank" href="/api/dosya?is=${isId}&yol=${encodeURIComponent(y)}">📄 ${kacis(y)}</a>`).join("");
+}
+async function onay(karar){ $("onaykutu").style.display="none"; await api(`/api/is/${isId}/onay`,"POST",{karar}); }
+async function durdur(){ if(isId && confirm("İş durdurulsun mu?")) await api(`/api/is/${isId}/durdur`,"POST",{}); }
+let tZaman = null;
+async function telefonGoster(d){
+  $("tkapali").style.display = d.acik ? "none" : "block"; $("tacik").style.display = d.acik ? "block" : "none";
+  if(d.acik){
+    $("tqr").src = "/api/telefon/qr.svg?r=" + Date.now(); $("tadres").textContent = d.eslesme_adresi.split("#")[0];
+    $("tcihazlar").innerHTML = d.cihazlar.length ? d.cihazlar.map(c => `<div class="satir" style="margin:4px 0">📱 ${kacis(c.ad)} · eklendi ${kacis(c.eklendi)} · son ${kacis(c.son||"—")}
+      <button onclick="cihazSil('${kacis(c.id)}')">Çıkar</button></div>`).join("") : "henüz yok";
+  }
+}
+async function telefonAc(){ telefon.showModal(); telefonGoster(await api("/api/telefon")); clearInterval(tZaman);
+  tZaman = setInterval(async()=>{ if(!telefon.open){ clearInterval(tZaman); return; } const d = await api("/api/telefon"); $("tcihazlar") && d.acik && telefonGoster(d); }, 5000); }
+async function telefonAcikYap(){ try{ telefonGoster(await api("/api/telefon/ac","POST",{})); }catch(e){ alert(e.message); } }
+async function telefonKapat(){ telefonGoster(await api("/api/telefon/kapat","POST",{})); }
+async function telefonYenile(){ telefonGoster(await api("/api/telefon/yenile","POST",{})); }
+async function cihazSil(id){ if(confirm("Bu telefon çıkarılsın mı?")) telefonGoster(await api("/api/cihaz/"+id,"DELETE")); }
+const q = new URLSearchParams(location.search);
+if(q.get("baglandi")) history.replaceState(null,"","/");
+if(q.get("hata")) uyar("OpenRouter bağlantısı tamamlanmadı ("+q.get("hata")+"). Tekrar dene.");
+yenile();
+</script>
+</body>
+</html>

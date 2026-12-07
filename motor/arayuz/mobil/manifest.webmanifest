@@ -1,0 +1,17 @@
+{
+  "name": "Nova Sl",
+  "short_name": "Nova Sl",
+  "description": "Şef ve 12 havari ile bilgisayarındaki motoru telefondan yönet",
+  "lang": "tr",
+  "start_url": "/m/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {"src": "/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "/ikon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

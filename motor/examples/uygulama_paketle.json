@@ -1,0 +1,30 @@
+{
+  "ad": "Kod + logo -> derlenmis paket",
+  "degiskenler": {"uygulama": "merhaba", "ad": "SÜPERZEKA"},
+  "adimlar": [
+    {"id": "sistem", "dugum": "sistem.bilgi"},
+    {"id": "kod", "dugum": "fs.yaz",
+     "params": {"yol": "{{ var.uygulama }}/main.py",
+                "icerik": "def selam(ad):\n    return f'Merhaba {ad}!'\n\nif __name__ == '__main__':\n    print(selam('{{ var.ad }}'))\n"}},
+    {"id": "test_dosyasi", "dugum": "fs.yaz",
+     "params": {"yol": "{{ var.uygulama }}/test_main.py",
+                "icerik": "from main import selam\n\ndef test_selam():\n    assert selam('A') == 'Merhaba A!'\n"}},
+    {"id": "logo", "dugum": "shell.run",
+     "params": {"komut": "convert -size 256x256 xc:'#1d3557' -gravity center -pointsize 48 -fill white -annotate +0+0 'SZ' {{ var.uygulama }}/logo.png"}},
+    {"id": "derle", "dugum": "kod.derle", "bagimli": ["kod"], "params": {"dil": "python", "kaynak": "{{ var.uygulama }}"}},
+    {"id": "calistir", "dugum": "shell.run", "bagimli": ["derle"], "params": {"komut": "python3 {{ var.uygulama }}/main.py"}},
+    {"id": "logo_kucuk", "dugum": "gorsel.islem", "bagimli": ["logo"],
+     "params": {"girdi": "{{ var.uygulama }}/logo.png", "islem": "boyut", "arg": "64x64", "cikti": "{{ var.uygulama }}/logo_64.png"}},
+    {"id": "dosyalar", "dugum": "fs.listele", "bagimli": ["logo_kucuk", "test_dosyasi", "calistir"],
+     "params": {"kalip": "{{ var.uygulama }}/*"}},
+    {"id": "kontrol", "dugum": "veri.eger", "bagimli": ["calistir"],
+     "params": {"sol": "{{ calistir.stdout }}", "islem": "icerir", "sag": "Merhaba"}},
+    {"id": "paket", "dugum": "arsiv.olustur", "bagimli": ["dosyalar", "kontrol"],
+     "kosul": "{{ kontrol.dogru }}",
+     "params": {"kaynak": "{{ var.uygulama }}", "hedef": "{{ var.uygulama }}.zip"}},
+    {"id": "ozet", "dugum": "fs.ozet", "bagimli": ["paket"], "params": {"yol": "{{ var.uygulama }}.zip"}},
+    {"id": "rapor", "dugum": "veri.birlestir", "bagimli": ["ozet", "sistem"],
+     "params": {"girdiler": {"cikti": "{{ calistir.stdout }}", "dosyalar": "{{ dosyalar }}",
+                             "zip_sha256": "{{ ozet.sha256 }}", "cekirdek": "{{ sistem.cekirdek }}"}}}
+  ]
+}

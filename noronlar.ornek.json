@@ -1,0 +1,8 @@
+{
+  "kod":       [{"ad": "claude", "taban_url": "https://openrouter.ai/api/v1", "model": "anthropic/claude-x", "anahtar_env": "OPENROUTER_API_KEY"},
+                {"ad": "gpt-yedek", "taban_url": "https://api.openai.com/v1", "model": "gpt-x", "anahtar_env": "OPENAI_API_KEY"}],
+  "metin":     [{"ad": "gpt", "taban_url": "https://api.openai.com/v1", "model": "gpt-x", "anahtar_env": "OPENAI_API_KEY"}],
+  "gorsel":    [{"ad": "grok-img", "taban_url": "https://api.x.ai/v1", "model": "grok-image-x", "anahtar_env": "XAI_API_KEY", "tur": "gorsel"}],
+  "vizyon":    [{"ad": "gemini", "taban_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-x", "anahtar_env": "GEMINI_API_KEY"}],
+  "arastirma": [{"ad": "gpt-arama", "taban_url": "https://api.openai.com/v1", "model": "gpt-x-search", "anahtar_env": "OPENAI_API_KEY"}]
+}
