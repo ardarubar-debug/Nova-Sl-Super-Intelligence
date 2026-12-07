@@ -33,7 +33,7 @@ def odaciga_danis(kip: str, yuk: dict, kadro: Kadro, zaman_asimi: int = 3600, ro
     girdi = json.dumps({"kip": kip, **yuk, **kadro.paket(), "zaman_asimi": 180}, ensure_ascii=False)
     try:
         with tempfile.TemporaryDirectory(prefix="odacik_") as bos:
-            p = subprocess.Popen([sys.executable, "-I", ISCI], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            p = subprocess.Popen([sys.executable, "-I", "-S", ISCI], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
                                  cwd=bos, env=ortam)
             t0, ilk = time.time(), girdi

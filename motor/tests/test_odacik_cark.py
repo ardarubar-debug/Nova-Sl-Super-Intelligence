@@ -109,7 +109,7 @@ def test_isci_ortami_temiz(tmp_path):
     """İşçi motor paketini göremez ve başka sırları almaz."""
     import subprocess
     kod = "import sys,os,json;\ntry:\n import motor; m=True\nexcept ImportError: m=False\nprint(json.dumps({'motor':m,'gizli':'GIZLI_BASKA' in os.environ}))"
-    p = subprocess.run([sys.executable, "-I", "-c", kod], capture_output=True, text=True, cwd=str(tmp_path),
+    p = subprocess.run([sys.executable, "-I", "-S", "-c", kod], capture_output=True, text=True, cwd=str(tmp_path),
                        env={"PATH": os.environ["PATH"]})
     assert json.loads(p.stdout) == {"motor": False, "gizli": False}
 
