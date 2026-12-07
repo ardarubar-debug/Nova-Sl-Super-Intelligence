@@ -1,5 +1,8 @@
 # Nova Sl: Super Intelligence
 
+🌐 **Web sitesi / Website:** https://nova-sl.pages.dev/ · 🤖 **APK:** https://nova-sl.pages.dev/NovaSl.apk
+
+
 <p align="center"><img src="motor/arayuz/mobil/ikon-192.png" width="96" alt="Nova Sl"></p>
 
 **Nova Sl**, bir isteği alıp onu yapay zekâ ekibine bölen, sonucu bilgisayarında gerçek araçlarla **kendisi inşa eden** açık kaynak bir orkestrasyon motorudur. Linux'ta çalışır; telefondan (Android) da kullanılabilir.
@@ -26,7 +29,7 @@ istek → ŞEF (araştırır, ≤12 göreve böler, sıralar)
 Gerekenler: Python 3.10+, `python3-venv`, git.
 
 ```bash
-git clone https://github.com/harktesthesap-design/Nova-Sl-Super-Intelligence.git
+git clone https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence.git
 cd Nova-Sl-Super-Intelligence
 ./kur.sh            # çekirdek
 # ./kur.sh yerel    # + gömülü lokal model desteği (llama.cpp)
@@ -51,7 +54,7 @@ superzeka dugumler
 ```
 
 ## Telefon uygulaması (Android APK)
-1. Telefondan [Sürümler](https://github.com/harktesthesap-design/Nova-Sl-Super-Intelligence/releases/latest) sayfasını aç, **NovaSl-….apk** dosyasını indir.
+1. Telefondan [Sürümler](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest) sayfasını aç, **NovaSl-….apk** dosyasını indir.
 2. Dosyaya dokun. Android “bilinmeyen kaynak” izni sorarsa Chrome'a (ya da Dosyalar'a) izin ver, **Yükle**'ye bas.
 3. Bilgisayarda: `superzeka panel --telefon`, panelde **📱 Telefonu bağla**.
 4. Telefonda Nova Sl'yi aç, **QR kodu okut**'a bas, ekrandaki QR'ı okut.
