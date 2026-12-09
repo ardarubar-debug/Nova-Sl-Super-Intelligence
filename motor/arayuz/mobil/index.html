@@ -195,6 +195,8 @@ main{flex:1;overflow:auto;padding:0 18px 12px;scroll-behavior:smooth}
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><h3>Ayarlar</h3></div>
   <div class="ic">
     <div class="kart"><div class="oge"><div class="avatar">💻</div><div class="orta"><div>Bilgisayar</div><div class="k" id="pcbilgi">—</div></div></div></div>
+    <h4 style="margin:18px 4px 8px;font-size:13px;color:#888;font-weight:600">LOKAL AI MODELİ (ÇARK)</h4>
+    <div id="yerelkart"><p class="aciklama">Yükleniyor…</p></div>
     <button class="buyukbtn" id="yuklebuton" style="display:none" onclick="yukle()">Uygulamayı yükle</button>
     <p class="aciklama" id="anaekran">Ana ekrana eklemek için: Chrome ⋮ menüsü → Ana ekrana ekle.</p>
     <button class="ikincil" style="color:var(--kirmizi)" onclick="eslesmeyiKaldir()">Bu telefonun eşleşmesini kaldır</button>
@@ -251,7 +253,7 @@ async function api(yol, yontem="GET", govde){
 
 // ------------------------------------------------ gezinme
 function cekmece(ac){ $("cekmece").classList.toggle("acik", ac); $("perde").classList.toggle("acik", ac); if(ac) gecmisYukle(); }
-function sayfaAc(ad){ $("s-"+ad).classList.add("acik"); if(ad==="kadro") yenile(); }
+function sayfaAc(ad){ $("s-"+ad).classList.add("acik"); if(ad==="kadro") yenile(); if(ad==="ayar") yerelYukle(); }
 function sayfaKapat(ad){ $("s-"+ad).classList.remove("acik"); }
 function boyutla(){ const t=$("istek"); t.style.height="24px"; t.style.height=Math.min(t.scrollHeight,150)+"px"; }
 function oner(m){ $("istek").value = m; boyutla(); $("istek").focus(); }
@@ -292,7 +294,7 @@ async function yenile(){
   durum = await api("/api/durum");
   const sef = durum.kadro.find(s=>s.slot==="sef"), dolu = durum.kadro.filter(s=>s.model).length;
   $("nokta").className = "nokta" + (durum.bagli && sef && sef.model ? " ok" : "");
-  $("hapyazi").textContent = !durum.bagli ? "bağlı değil" : (sef && sef.model ? kisa(sef.model) : "şef yok");
+  $("hapyazi").textContent = !durum.bagli ? "OpenRouter yok" : (sef && sef.model ? kisa(sef.model) : "şef yok");
   $("orkart").innerHTML = durum.bagli
     ? `<div class="kart"><div class="oge"><div class="avatar" style="background:#0f2a1f;color:var(--yesil)">✓</div><div class="orta"><div>OpenRouter bağlı</div><div class="k">${dolu}/13 slot dolu</div></div>
        <button class="cip" onclick="orKes()">Kes</button></div></div>`
@@ -308,6 +310,27 @@ async function yenile(){
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
     </button>`).join("");
 }
+// ------------------------------------------------ lokal model
+let yerelZ = null;
+const gb = b => b >= 1e9 ? (b/1e9).toFixed(1)+" GB" : Math.round(b/1e6)+" MB";
+async function yerelYukle(){
+  clearTimeout(yerelZ);
+  let d; try{ d = await api("/api/yerel"); }catch(e){ $("yerelkart").innerHTML = `<p class="aciklama">${kacis(e.message)}</p>`; return; }
+  const ust = d.llama ? `<p class="aciklama">llama motoru kurulu ✓ ${d.aktif ? "· seçili: <b>"+kacis(d.aktif)+"</b>" : "· henüz model yok, birini indir"}</p>`
+                      : `<p class="aciklama" style="color:var(--sari)">llama motoru kurulu değil. Bilgisayarda kurulumu yeniden çalıştır.</p>`;
+  $("yerelkart").innerHTML = ust + `<div class="kart">` + d.modeller.map(m => {
+    let sag;
+    if(m.indiriliyor) sag = `<span class="k">%${Math.floor(m.inen*100/Math.max(m.toplam,1))}</span>`;
+    else if(m.aktif) sag = `<span class="cip" style="color:var(--yesil)">Seçili</span>`;
+    else if(m.indi) sag = `<button class="cip" onclick="yerelEylem('sec','${m.ad}')">Seç</button>`;
+    else sag = `<button class="cip" onclick="yerelEylem('indir','${m.ad}')">İndir</button>`;
+    const alt = m.indiriliyor ? `${gb(m.inen)} / ${gb(m.toplam)}` : `${gb(m.boyut)} · ${m.ram_gb} GB RAM${m.onerilen?" · önerilen":""}${m.hata?" · hata: "+kacis(m.hata):""}`;
+    return `<div class="oge"><div class="avatar">${m.ad==="mini"?"S":m.ad==="kucuk"?"M":m.ad==="orta"?"L":"XL"}</div>
+      <div class="orta"><div>${kacis(m.aciklama)}</div><div class="k">${alt}</div></div>${sag}</div>`; }).join("") + `</div>`;
+  if(d.modeller.some(m=>m.indiriliyor) && $("s-ayar").classList.contains("acik")) yerelZ = setTimeout(yerelYukle, 1500);
+}
+async function yerelEylem(eylem, ad){ try{ await api("/api/yerel/"+eylem, "POST", {ad}); }catch(e){ hata(e.message); } yerelYukle(); }
+
 const kisa = id => String(id).split("/").pop();
 async function orBaglan(){
   try{ orDurum = await api("/api/openrouter/baslat"); window.open(orDurum.adres, "_blank"); yenile(); }catch(e){ hata(e.message); }

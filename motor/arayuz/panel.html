@@ -58,6 +58,12 @@ label.kutu{display:flex;gap:6px;align-items:center;color:var(--soluk);font-size:
   <div id="uyari" class="uyari"></div>
 
   <section>
+    <h2>0 · Lokal AI modeli (çark)</h2>
+    <p class="ipucu">Motoru yöneten gömülü yapay zekâ. llama motoru kurulumla geldi; burada modeli seçip indir. İnternetsiz, bilgisayarında çalışır.</p>
+    <div id="yerel" class="izgara"></div>
+  </section>
+
+  <section>
     <h2>1 · Odacık kadrosu</h2>
     <p class="ipucu">Bir karta dokun, modeli ara ve seç. İstediğin zaman değiştirebilirsin. Şef zorunlu, havariler isteğe bağlı.</p>
     <div class="satir" style="margin-bottom:12px">
@@ -248,7 +254,24 @@ async function cihazSil(id){ if(confirm("Bu telefon çıkarılsın mı?")) telef
 const q = new URLSearchParams(location.search);
 if(q.get("baglandi")) history.replaceState(null,"","/");
 if(q.get("hata")) uyar("OpenRouter bağlantısı tamamlanmadı ("+q.get("hata")+"). Tekrar dene.");
-yenile();
+let yerelZ=null;
+const gb = b => b >= 1e9 ? (b/1e9).toFixed(1)+" GB" : Math.round(b/1e6)+" MB";
+async function yerelYukle(){
+  clearTimeout(yerelZ);
+  const d = await api("/api/yerel");
+  const bas = d.llama ? "" : `<div class="ipucu" style="color:#f5c451;grid-column:1/-1">llama motoru kurulu değil: kurulumu yeniden çalıştır (bash kur.sh).</div>`;
+  $("yerel").innerHTML = bas + d.modeller.map(m => {
+    let b;
+    if(m.indiriliyor) b = `<div class="ipucu">İniyor %${Math.floor(m.inen*100/Math.max(m.toplam,1))} · ${gb(m.inen)} / ${gb(m.toplam)}</div>`;
+    else if(m.aktif) b = `<button disabled style="color:#4ade80">● Seçili</button>`;
+    else if(m.indi) b = `<button onclick="yerelEylem('sec','${m.ad}')">Seç</button>`;
+    else b = `<button class="yesil" onclick="yerelEylem('indir','${m.ad}')">İndir (${gb(m.boyut)})</button>`;
+    return `<div class="kart" style="padding:14px;border-radius:12px;background:var(--kart)"><b>${m.ad}${m.onerilen?" · önerilen":""}</b>
+      <div class="ipucu" style="margin:6px 0 10px">${m.aciklama}<br>${m.ram_gb} GB RAM${m.hata?"<br>hata: "+m.hata:""}</div>${b}</div>`; }).join("");
+  if(d.modeller.some(m=>m.indiriliyor)) yerelZ = setTimeout(yerelYukle, 1500);
+}
+async function yerelEylem(e, ad){ try{ await api("/api/yerel/"+e,"POST",{ad}); }catch(x){ alert(x.message); } yerelYukle(); }
+yenile(); yerelYukle();
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "superzeka"
-version = "0.9.0"
+version = "0.10.0"
 description = "SÜPERZEKA: Şef + 12 Havari odacığı, çark (lokal AI) ve motor tek pakette"
 requires-python = ">=3.10"
 dependencies = []

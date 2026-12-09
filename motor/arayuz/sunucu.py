@@ -42,6 +42,14 @@ class Uygulama:
             cark_sinifi = Cark
         self.Cark = cark_sinifi
 
+    def model_degisti(self):
+        """Yeni lokal model seçildi/indi: boştaysa bir sonraki işte yeniden yüklenir."""
+        if self.kilit.acquire(blocking=False):
+            try:
+                self._kontrolcu = None
+            finally:
+                self.kilit.release()
+
     def kontrolcu(self):
         if self._kontrolcu is None:
             self._kontrolcu = self.kontrolcu_yap()
@@ -241,6 +249,9 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                 if u.path == "/api/durum":
                     return self._json(200, {"bagli": uyg.router.bagli_mi(), "kadro": uyg.kadro.liste(),
                                             "lokal_hazir": uyg._kontrolcu is not None})
+                if u.path == "/api/yerel":
+                    from .. import modeller
+                    return self._json(200, {**modeller.durum(), "yuklu": uyg._kontrolcu is not None})
                 if u.path == "/api/modeller":
                     liste = uyg.router.modeller(q.get("ara", ""), q.get("ucretsiz") == "1")
                     return self._json(200, {"toplam": len(liste), "modeller": liste if q.get("hepsi") else liste[:80]})
@@ -302,6 +313,16 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                     uyg.onayla(u.path.split("/")[3], self._govde().get("karar", "")); return self._json(200, {"ok": True})
                 if u.path.startswith("/api/is/") and u.path.endswith("/durdur"):
                     uyg.durdur(u.path.split("/")[3]); return self._json(200, {"ok": True})
+                if u.path.startswith("/api/yerel/"):
+                    from .. import modeller
+                    eylem, ad = u.path.rsplit("/", 1)[1], self._govde().get("ad", "")
+                    if eylem == "indir":
+                        return self._json(200, modeller.arka_planda_indir(ad, bitince=lambda _a: uyg.model_degisti()))
+                    if eylem == "sec":
+                        d = modeller.sec(ad); uyg.model_degisti(); return self._json(200, d)
+                    if eylem == "sil":
+                        d = modeller.sil(ad); uyg.model_degisti(); return self._json(200, d)
+                    return self._json(404, {"hata": "yok"})
                 if u.path == "/api/baglanti/kes":
                     uyg.router.baglantiyi_kes(); return self._json(200, {"bagli": False})
                 if u.path == "/api/anahtar":        # isteyen anahtarı elle de yapıştırabilir

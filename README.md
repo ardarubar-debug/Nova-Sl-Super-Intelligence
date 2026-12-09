@@ -23,6 +23,7 @@ istek → ŞEF (araştırır, ≤12 göreve böler, sıralar)
 - **Makine koruması**: tehlikeli komutlar (ör. `rm -rf /`) engellenir; internete çıkmak, program kurmak, dosya silmek senin iznini ister.
 - **İzole havariler**: modeller ayrı süreçte çalışır, motora dokunamaz; motoru yalnızca çark sürer.
 - **Telefon uygulaması (Android)**: QR ile eşleş, **her yerden** motora talimat ver, kadroyu yönet, izin ver, dosyaları aç.
+- **Gömülü lokal AI (llama.cpp)**: kurulumla gelir; kurulum sonunda model seçip indirirsin (Qwen3 0.6B / 1.7B / 4B / 8B). Sonradan panelde, telefonda ya da `superzeka model` ile değiştir.
 - **Panel**: tarayıcıda sade, Türkçe arayüz.
 
 ## Kurulum (Linux)
@@ -37,14 +38,14 @@ Ya da elle (gerekenler: Python 3.10+, `python3-venv`, git):
 ```bash
 git clone https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence.git
 cd Nova-Sl-Super-Intelligence
-./kur.sh            # çekirdek
-# ./kur.sh yerel    # + gömülü lokal model desteği (llama.cpp)
+./kur.sh            # motor + gömülü llama motoru, sonunda model seçme menüsü
+# ./kur.sh --model orta   # menü sormadan önerilen modeli indir
 superzeka           # paneli açar: http://localhost:8765
 ```
 
 `superzeka` bulunamazsa: `export PATH="$HOME/.local/bin:$PATH"`
 
-İsteğe bağlı lokal model: `bash modeli_indir.sh`
+Lokal model sonradan: `superzeka model` (menü) · `superzeka model liste` · `superzeka model dene`
 
 ## Kullanım
 1. Panelde **OpenRouter'a bağlan**.

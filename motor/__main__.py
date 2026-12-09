@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -42,6 +43,10 @@ def gomulu_model_yolu():
     yol = os.environ.get("SUPERZEKA_MODEL")
     if yol and os.path.exists(yol):
         return yol
+    from .modeller import aktif_yol
+    secilen = aktif_yol()                 # kurulumdan sonra indirilip seçilen model
+    if secilen:
+        return secilen
     kok = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for aday in (os.path.join(kok, "model"), os.path.expanduser("~/.superzeka/modeller")):
         bul = sorted(glob.glob(os.path.join(aday, "*.gguf")))
@@ -143,6 +148,55 @@ def sunucu(port: int, calisma: str, gunluk: str, kontrolcu=None, kadro=None, haf
     ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
 
 
+def model_komutu(a) -> int:
+    from . import modeller as M
+    if not M.llama_var():
+        print("! llama motoru (llama-cpp-python) kurulu değil. Kurulumu yeniden çalıştır: bash kur.sh")
+    if a.eylem == "liste":
+        d = M.durum()
+        print(f"llama motoru: {'✓ kurulu' if d['llama'] else '✗ yok'}   klasör: {d['dizin']}")
+        for m in d["modeller"]:
+            isaret = "● seçili" if m["aktif"] else ("✓ indi" if m["indi"] else "")
+            print(f"  {m['ad']:<6} {M.boyut_yaz(m['boyut']):>7}  {m['aciklama']:<42} {isaret}")
+        return 0
+    ad = a.ad
+    if a.eylem == "kur":
+        ad = M.etkilesimli_sec()
+        if not ad:
+            print("Sonra seçmek için: superzeka model"); return 0
+    if a.eylem in ("kur", "indir"):
+        if ad not in M.KATALOG:
+            print("model adı: " + " | ".join(M.KATALOG)); return 2
+        def ilerle(i, t):
+            yuzde = i * 100 // max(t, 1)
+            print(f"\r  {ad}: {M.boyut_yaz(i)} / {M.boyut_yaz(t)}  %{yuzde}   ", end="", flush=True)
+        print(f"İndiriliyor: {M.KATALOG[ad][0]}")
+        try:
+            yol = M.indir(ad, ilerle)
+        except KeyboardInterrupt:
+            print("\nDurduruldu. Aynı komutla kaldığı yerden devam eder."); return 1
+        M.sec(ad)
+        print(f"\n✓ Hazır ve seçildi: {yol}")
+        return 0
+    if a.eylem == "sec":
+        M.sec(ad); print(f"✓ Seçili model: {ad}"); return 0
+    if a.eylem == "sil":
+        M.sil(ad); print(f"{ad} silindi"); return 0
+    if a.eylem == "dene":
+        yol = M.aktif_yol()
+        if not yol:
+            print("Önce model indir: superzeka model"); return 2
+        from .beyin import GomuluModel
+        t = time.time()
+        m = GomuluModel(yol, baglam=2048)
+        print(f"Model yüklendi ({time.time() - t:.1f} sn). Soru: 2+2 kaç? Tek kelimeyle cevap ver.")
+        cevap = m.llm.create_chat_completion(messages=[{"role": "user", "content": "2+2 kaç? Tek kelimeyle cevap ver. /no_think"}],
+                                             max_tokens=24, temperature=0)
+        print("Cevap:", cevap["choices"][0]["message"]["content"].strip())
+        return 0
+    return 2
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv or (argv[0].startswith("-") and argv[0] not in ("-h", "--help")):
@@ -158,6 +212,9 @@ def main(argv=None):
     pn.add_argument("--sadece-ev", action="store_true", help="uzaktan erişimi (tünel) kapat, telefon sadece ev Wi-Fi'ından bağlansın")
     pn.add_argument("--her-yerden", action="store_true", help="uzaktan erişimi (tünel) yeniden aç")
     alt.add_parser("dugumler")
+    md = alt.add_parser("model", help="lokal AI modeli: liste | indir AD | sec AD | sil AD | kur (menü)")
+    md.add_argument("eylem", nargs="?", default="kur", choices=["liste", "indir", "sec", "sil", "kur", "dene"])
+    md.add_argument("ad", nargs="?")
     c = alt.add_parser("calistir")
     c.add_argument("akis")
     c.add_argument("--calisma", default="./calisma")
@@ -193,6 +250,8 @@ def main(argv=None):
         p.add_argument("--onay", default="", help="onaylanan adım id'leri, virgülle")
     a = ap.parse_args(argv)
 
+    if a.komut == "model":
+        return model_komutu(a)
     hazirla(getattr(a, "eklentiler", None))
     if a.komut == "dugumler":
         for d in KAYIT.liste():
@@ -226,7 +285,7 @@ def main(argv=None):
         def kontrolcu_yap():
             k = kontrolcu_olustur(a, motor_olustur(set(), gunluk))
             if k is None:
-                raise RuntimeError("lokal model bulunamadı (model/ klasörü boş; --model ya da --uzak ver)")
+                raise RuntimeError("lokal AI modeli yok: Ayarlar → Lokal model'den indir (ya da terminalde: superzeka model)")
             return k
         uyg = Uygulama(kontrolcu_yap, kadro, OpenRouter(), os.path.join(a.calisma, "isler"),
                        Hafiza(os.path.join(a.calisma, "hafiza.db")))
