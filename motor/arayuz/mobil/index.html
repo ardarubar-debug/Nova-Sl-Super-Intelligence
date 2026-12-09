@@ -293,8 +293,8 @@ function eslesmeyiKaldir(){
 async function yenile(){
   durum = await api("/api/durum");
   const sef = durum.kadro.find(s=>s.slot==="sef"), dolu = durum.kadro.filter(s=>s.model).length;
-  $("nokta").className = "nokta" + (durum.bagli && sef && sef.model ? " ok" : "");
-  $("hapyazi").textContent = !durum.bagli ? "OpenRouter yok" : (sef && sef.model ? kisa(sef.model) : "şef yok");
+  $("nokta").className = "nokta" + ((durum.bagli && sef && sef.model) || durum.yerel_model ? " ok" : "");
+  $("hapyazi").textContent = !durum.bagli ? (durum.yerel_model ? "Lokal AI · "+durum.yerel_model : "model yok") : (sef && sef.model ? kisa(sef.model) : "şef yok");
   $("orkart").innerHTML = durum.bagli
     ? `<div class="kart"><div class="oge"><div class="avatar" style="background:#0f2a1f;color:var(--yesil)">✓</div><div class="orta"><div>OpenRouter bağlı</div><div class="k">${dolu}/13 slot dolu</div></div>
        <button class="cip" onclick="orKes()">Kes</button></div></div>`
@@ -434,9 +434,8 @@ async function gonderVeyaDur(){
 }
 async function gonder(){
   const istek = $("istek").value.trim(); if(!istek) return;
-  if(!durum.bagli){ hata("Önce OpenRouter'a bağlan: üstteki Nova Sl düğmesine dokun."); return; }
   const sef = durum.kadro.find(s=>s.slot==="sef");
-  if(!(sef && sef.model) && !confirm("Şef seçilmedi. Bilgisayardaki lokal AI tek başına çalışsın mı?")) return;
+  if(!(sef && sef.model) && !durum.yerel_model){ hata("Model yok: Ayarlar → Lokal AI modeli'nden indir ya da OpenRouter'a bağlan."); return; }
   $("gonder").disabled = true;
   try{
     const {id} = await api("/api/is","POST",{istek});

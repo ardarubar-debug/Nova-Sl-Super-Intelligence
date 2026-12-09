@@ -26,6 +26,11 @@ MOBIL = os.path.join(BURASI, "mobil")
 MOBIL_ACIK = {"/m/", "/m/index.html", "/manifest.webmanifest", "/sw.js", "/ikon-192.png", "/ikon-512.png", "/ikon.svg"}
 
 
+def _yerel_secili():
+    from .. import modeller
+    return modeller.secili()
+
+
 class Uygulama:
     def __init__(self, kontrolcu_yap, kadro: Kadro, router: OpenRouter, isler_dizini: str, hafiza=None, cark_sinifi=None,
                  telefon: Telefon | None = None):
@@ -248,7 +253,8 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                     return self._yonlendir("/?baglandi=1")
                 if u.path == "/api/durum":
                     return self._json(200, {"bagli": uyg.router.bagli_mi(), "kadro": uyg.kadro.liste(),
-                                            "lokal_hazir": uyg._kontrolcu is not None})
+                                            "lokal_hazir": uyg._kontrolcu is not None,
+                                            "yerel_model": _yerel_secili()})
                 if u.path == "/api/yerel":
                     from .. import modeller
                     return self._json(200, {**modeller.durum(), "yuklu": uyg._kontrolcu is not None})

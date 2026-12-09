@@ -203,7 +203,7 @@ async function hizliKur(){
 
 async function basla(){
   uyar("");
-  if(!durum.kadro.find(s=>s.slot==='sef').model && !confirm("Şef seçilmedi. Lokal AI tek başına çalışsın mı?")) return;
+  if(!durum.kadro.find(s=>s.slot==='sef').model && !durum.yerel_model){ uyar("Model yok: önce lokal modeli indir ya da Şef seç."); return; }
   const istek = $("istek").value.trim(); if(!istek){ uyar("Bir istek yaz."); return; }
   $("basla").disabled = true; $("olaylar").style.display = "block"; $("olaylar").innerHTML = "";
   $("sefcevap").style.display = "none"; $("dosyalar").innerHTML = "";
